@@ -26,10 +26,17 @@ LINE = (
 CONTENT = LINE + "\n"
 
 # Gate: /output/entry.txt must be UTF-8 text of 1-200 characters,
-# not only white space.
+# not only white space. The character limit applies to the line itself,
+# so check LINE's length too — the file length only differs by the one
+# trailing newline, and a future edit could otherwise sneak a 201-char
+# line past the file check. Also reject leading/trailing whitespace:
+# a padded line would still pass the one-line check while changing the
+# entry the judges see.
 n = len(CONTENT)
 assert 1 <= n <= 200, f"entry must be 1-200 chars, got {n}"
+assert 1 <= len(LINE) <= 200, f"line must be 1-200 chars, got {len(LINE)}"
 assert "\n" not in LINE, "entry must be exactly one line"
+assert LINE == LINE.strip(), "entry must not have leading/trailing whitespace"
 assert LINE.strip(), "entry must not be only white space"
 
 out_dir = Path(
